@@ -75,9 +75,10 @@
   #card .kicker { color: #c8141e; font-size: 11px; letter-spacing: 3px; }
   #card h2 { margin: 4px 0 10px; font-size: 19px; letter-spacing: 1px; color: #f3e6cc; font-weight: 700; }
   #card p { margin: 0; font-family: Georgia, serif; font-size: 14px; line-height: 1.55; color: #cbbda6; }
-  #card .sub { margin: 14px 0 6px; color: #c8141e; font-size: 10px; letter-spacing: 3px; }
+  #card .sub { margin: 4px 0 6px; color: #c8141e; font-size: 10px; letter-spacing: 3px; }
   #card .gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   #card .gallery img { height: 96px; flex: none; border: 1px solid #8a6d45; filter: sepia(.25); }
+  #card .extras:not(:empty) + p { margin-top: 12px; }
   #card .arch { display: block; color: #e8dcc8; font-family: Georgia, serif; font-size: 13px; text-decoration: none;
     padding: 7px 0; border-bottom: 1px solid rgba(138,109,69,.3); }
   #lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.94); display: none;
@@ -85,6 +86,26 @@
   #lightbox.open { display: flex; }
   #lightbox img { max-width: 94vw; max-height: 78vh; border: 1px solid #8a6d45; }
   #lightbox .x { margin-top: 16px; color: #f3e6cc; font-family: "Cinzel", serif; letter-spacing: 3px; font-size: 14px; }
+  #card .lb { background: #14181c; border-radius: 6px; padding: 12px 10px 10px; margin: 2px 0 12px; }
+  #card .lbh { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #2c3440; padding-bottom: 6px; margin-bottom: 10px; }
+  #card .lbh b { color: #9ab; font: 700 10px Helvetica, Arial; letter-spacing: 1.5px; }
+  #card .lbh span { color: #678; font: 10px Helvetica, Arial; }
+  #card .lbrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  #card .lbtile { cursor: pointer; }
+  #card .lbp { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(221,238,255,.25); box-sizing: border-box; outline: 2px solid transparent; transition: outline-color .2s; }
+  #card .lbtile.sel .lbp { outline-color: #00c030; }
+  #card .lbtc { display: flex; flex-direction: column; justify-content: space-between; padding: 7px 6px; overflow: hidden; }
+  #card .lbtc .big { font-weight: 900; line-height: .9; }
+  #card .lbtc .yr { font: 700 8px Helvetica; letter-spacing: 2px; opacity: .85; }
+  #card .lbtc .dir { font: 6px Helvetica; letter-spacing: .5px; opacity: .75; }
+  #card .lbt { color: #def; font: 700 10.5px Helvetica, Arial; margin-top: 5px; }
+  #card .lby { color: #789; font: 9.5px Helvetica, Arial; }
+  #card .lbsyn { border-top: 1px solid #2c3440; margin-top: 10px; padding-top: 9px; }
+  #card .lbtag { color: #00c030; font: 700 8.5px Helvetica, Arial; letter-spacing: 1.5px; }
+  #card .lbtt { color: #fff; font: 700 14px Helvetica, Arial; margin: 3px 0 4px; }
+  #card .lbtt span { color: #789; font-weight: 400; font-size: 11px; }
+  #card .lbsyn p { color: #9ab; font: 12px/1.5 Helvetica, Arial; margin: 0; }
   #card .credit { margin-top: 8px; font-family: Georgia, serif; font-size: 11px; font-style: italic; color: #8a7a62; }
   #card .credit:empty { display: none; }
   #card .watch-link { display: none; margin-top: 12px; color: #e0444b; font-size: 12px; letter-spacing: 2px; text-decoration: none; }
@@ -363,13 +384,58 @@ const INFO = {
     body: 'Songs composed by Vishal Bhardwaj with lyrics by Gulzar. The background score is by Sandeep Chowta.' },
   legacy: { kicker: 'Legacy', title: 'Redefining Indian noir',
     body: 'Satya won six Filmfare Awards and a National Film Award, launched the careers of Manoj Bajpayee and Anurag Kashyap, and began Varma\'s Gangster trilogy with Company and D.',
-    photos: ['assets/bts1.jpg', 'assets/bts2.jpg', 'assets/bts3.jpg', 'assets/bts4.jpg'],
+    photos: ['assets/bts1.jpg', 'assets/bts2.jpg', 'assets/bts3.jpg', 'assets/bts4.jpg', 'assets/bts5.jpg', 'assets/bts6.jpg'],
     links: [
       { label: 'The original 1998 Satya website', url: 'https://www.witsindia.com/satya/home.html' },
       { label: 'Satya on a vintage Bollywood site', url: 'http://www.brns.com/bollywood/pages1/bolly95.html' },
       { label: 'Watch on YouTube', url: 'https://youtu.be/xDgVgSODfl8' }
     ] }
 };
+/* ---------- RGV showcase (Letterboxd-style). Posters: assets/poster-<key>.jpg; missing ones fall back to a title card ---------- */
+const FILMS = [
+  { key: 'shiva', title: 'Shiva', year: '1989 · Telugu', tag: 'WHERE IT BEGAN · RGV\'S DEBUT', poster: 'assets/poster-shiva.jpg',
+    card: ['#0f2a44', '#05101c', '#cfe3ff', 'Impact, Arial Black', 'normal', 17, 'SHIVA', 'RAM GOPAL VARMA'],
+    syn: 'A new student at a college run by a gangster\'s goons refuses to back down, and his stand turns campus politics into an all-out war with the gang lord who uses students as foot soldiers.' },
+  { key: 'satya', title: 'Satya', year: '1998', tag: 'GANGSTER TRILOGY · PART 1', poster: 'assets/poster-satya.jpg', fallback: 'assets/satya-target.jpg',
+    card: ['#5a0a0e', '#140203', '#e8323a', 'Georgia', 'italic', 19, 'Satya', 'RAM GOPAL VARMA'],
+    syn: 'An outsider arrives in Bombay, is jailed for a crime he didn\'t commit and befriends the gangster Bhiku Mhatre. As he rises through the underworld, he hides that life from the woman he loves.' },
+  { key: 'company', title: 'Company', year: '2002', tag: 'GANGSTER TRILOGY · PART 2', poster: 'assets/poster-company.jpg',
+    card: ['#3b3b3b', '#0c0c0c', '#e6e6e6', 'Helvetica, Arial', 'normal', 10, 'COMPANY', 'RAM GOPAL VARMA'],
+    syn: 'Small-time gangster Chandu teams up with Malik, an enforcer for a crime syndicate. Together they build the most feared organisation in Mumbai, until ambition turns the two friends against each other.' },
+  { key: 'd', title: 'D', year: '2005', tag: 'GANGSTER TRILOGY · PART 3 · PROD. RGV', poster: 'assets/poster-d.jpg',
+    card: ['#6b4a12', '#1a1003', '#ffd27a', 'Georgia', 'normal', 40, 'D', 'PROD. RAM GOPAL VARMA'],
+    syn: 'Deshu, a mechanic back home from Dubai, is pulled into a crime by accident, and his rise from ordinary man to underworld kingpin is swift and bloody. Directed by Vishram Sawant.' }
+];
+function titleCard(f) {
+  const [a, b, col, font, style, size, word, dir] = f.card, d = document.createElement('div');
+  d.className = 'lbp lbtc'; d.style.background = `linear-gradient(160deg,${a},${b})`; d.style.color = col;
+  d.innerHTML = `<div class="yr">${f.year.slice(0, 4)}</div><div class="big" style="font-family:${font};font-style:${style};font-size:${size}px">${word}</div><div class="dir">${dir}</div>`;
+  return d;
+}
+function renderShowcase(ex) {
+  ex.insertAdjacentHTML('beforeend', '<div class="lb"><div class="lbh"><b>RGV · THE GANGSTER FILMS</b><span>4 films</span></div><div class="lbrow"></div><div class="lbsyn"></div></div>');
+  const row = ex.querySelector('.lbrow'), syn = ex.querySelector('.lbsyn');
+  const select = (f, tile) => {
+    row.querySelectorAll('.lbtile').forEach(t => t.classList.toggle('sel', t === tile));
+    syn.innerHTML = `<div class="lbtag">${f.tag}</div><div class="lbtt">${f.title} <span>${f.year}</span></div><p>${f.syn}</p>`;
+  };
+  FILMS.forEach(f => {
+    const tile = document.createElement('div'); tile.className = 'lbtile';
+    const img = new Image(); img.className = 'lbp'; img.alt = f.title + ' poster';
+    let triedFallback = false;
+    img.onerror = () => {
+      if (f.fallback && !triedFallback) { triedFallback = true; img.src = f.fallback; return; }
+      img.replaceWith(titleCard(f));
+    };
+    img.src = f.poster;
+    tile.appendChild(img);
+    tile.insertAdjacentHTML('beforeend', `<div class="lbt">${f.title}</div><div class="lby">${f.year}</div>`);
+    tile.addEventListener('click', () => select(f, tile));
+    row.appendChild(tile);
+    if (f.key === 'satya') select(f, tile);
+  });
+}
+
 // [id, icon, x, y] in poster pixels; order = chapter number
 const SPOTS = [
   ['synopsis', 'clapper', 290, 330], ['rgv', 'camera', 330, 175], ['satya', 'gun', 880, 250],
@@ -496,6 +562,7 @@ function openCard(id) {
   card.querySelector('.watch-link').classList.toggle('show', id === 'synopsis');
   card.querySelector('.credit').textContent = CLIPS[id] ? 'Clip from Satya (1998), dir. Ram Gopal Varma' : '';
   const ex = card.querySelector('.extras'); ex.innerHTML = '';
+  if (id === 'rgv') renderShowcase(ex);
   if (i.photos) {
     ex.insertAdjacentHTML('beforeend', '<div class="sub">BEHIND THE SCENES</div><div class="gallery"></div>');
     i.photos.forEach(src => {
@@ -540,7 +607,7 @@ function hint(text, ms) {
 <div id="lightbox"><img alt=""><div class="x">◀ BACK</div></div>
 <video id="scene-vid" playsinline webkit-playsinline preload="auto"
   style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"></video>
-<div id="card"><div class="kicker"></div><h2></h2><p></p><div class="extras"></div><div class="credit"></div><a class="watch-link" href="https://youtu.be/wcDTkqe0ASA" target="_blank" rel="noopener">▶ TO ENTER THE WORLD OF SATYA</a><button id="close"><span class="arrow">◀</span>RESUME</button></div>
+<div id="card"><div class="kicker"></div><h2></h2><div class="extras"></div><p></p><div class="credit"></div><a class="watch-link" href="https://youtu.be/wcDTkqe0ASA" target="_blank" rel="noopener">▶ TO ENTER THE WORLD OF SATYA</a><button id="close"><span class="arrow">◀</span>RESUME</button></div>
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001"
