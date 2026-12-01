@@ -75,6 +75,16 @@
   #card .kicker { color: #c8141e; font-size: 11px; letter-spacing: 3px; }
   #card h2 { margin: 4px 0 10px; font-size: 19px; letter-spacing: 1px; color: #f3e6cc; font-weight: 700; }
   #card p { margin: 0; font-family: Georgia, serif; font-size: 14px; line-height: 1.55; color: #cbbda6; }
+  #card .sub { margin: 14px 0 6px; color: #c8141e; font-size: 10px; letter-spacing: 3px; }
+  #card .gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  #card .gallery img { height: 96px; flex: none; border: 1px solid #8a6d45; filter: sepia(.25); }
+  #card .arch { display: block; color: #e8dcc8; font-family: Georgia, serif; font-size: 13px; text-decoration: none;
+    padding: 7px 0; border-bottom: 1px solid rgba(138,109,69,.3); }
+  #lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.94); display: none;
+    align-items: center; justify-content: center; flex-direction: column; }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 94vw; max-height: 78vh; border: 1px solid #8a6d45; }
+  #lightbox .x { margin-top: 16px; color: #f3e6cc; font-family: "Cinzel", serif; letter-spacing: 3px; font-size: 14px; }
   #card .credit { margin-top: 8px; font-family: Georgia, serif; font-size: 11px; font-style: italic; color: #8a7a62; }
   #card .credit:empty { display: none; }
   #card .watch-link { display: none; margin-top: 12px; color: #e0444b; font-size: 12px; letter-spacing: 2px; text-decoration: none; }
@@ -352,7 +362,13 @@ const INFO = {
   credits: { kicker: 'Sound', title: 'Music',
     body: 'Songs composed by Vishal Bhardwaj with lyrics by Gulzar. The background score is by Sandeep Chowta.' },
   legacy: { kicker: 'Legacy', title: 'Redefining Indian noir',
-    body: 'Satya won six Filmfare Awards and a National Film Award, launched the careers of Manoj Bajpayee and Anurag Kashyap, and began Varma\'s Gangster trilogy with Company and D.' }
+    body: 'Satya won six Filmfare Awards and a National Film Award, launched the careers of Manoj Bajpayee and Anurag Kashyap, and began Varma\'s Gangster trilogy with Company and D.',
+    photos: ['assets/bts1.jpg', 'assets/bts2.jpg', 'assets/bts3.jpg', 'assets/bts4.jpg'],
+    links: [
+      { label: 'The original 1998 Satya website', url: 'https://www.witsindia.com/satya/home.html' },
+      { label: 'Satya on a vintage Bollywood site', url: 'http://www.brns.com/bollywood/pages1/bolly95.html' },
+      { label: 'Watch on YouTube', url: 'https://youtu.be/xDgVgSODfl8' }
+    ] }
 };
 // [id, icon, x, y] in poster pixels; order = chapter number
 const SPOTS = [
@@ -479,6 +495,22 @@ function openCard(id) {
   card.querySelector('p').textContent = i.body;
   card.querySelector('.watch-link').classList.toggle('show', id === 'synopsis');
   card.querySelector('.credit').textContent = CLIPS[id] ? 'Clip from Satya (1998), dir. Ram Gopal Varma' : '';
+  const ex = card.querySelector('.extras'); ex.innerHTML = '';
+  if (i.photos) {
+    ex.insertAdjacentHTML('beforeend', '<div class="sub">BEHIND THE SCENES</div><div class="gallery"></div>');
+    i.photos.forEach(src => {
+      const im = document.createElement('img'); im.src = src; im.alt = 'On the sets of Satya';
+      im.addEventListener('click', () => { const lb = document.getElementById('lightbox'); lb.querySelector('img').src = src; lb.classList.add('open'); });
+      ex.querySelector('.gallery').appendChild(im);
+    });
+  }
+  if (i.links) {
+    ex.insertAdjacentHTML('beforeend', '<div class="sub">FROM THE ARCHIVES</div>');
+    i.links.forEach(l => {
+      const a = document.createElement('a'); a.className = 'arch'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '▶ ' + l.label; ex.appendChild(a);
+    });
+  }
   card.scrollTop = 0;
   card.classList.add('open');
 }
@@ -505,9 +537,10 @@ function hint(text, ms) {
   </div>
 </div>
 <div id="hint"></div>
+<div id="lightbox"><img alt=""><div class="x">◀ BACK</div></div>
 <video id="scene-vid" playsinline webkit-playsinline preload="auto"
   style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"></video>
-<div id="card"><div class="kicker"></div><h2></h2><p></p><div class="credit"></div><a class="watch-link" href="https://youtu.be/wcDTkqe0ASA" target="_blank" rel="noopener">▶ TO ENTER THE WORLD OF SATYA</a><button id="close"><span class="arrow">◀</span>RESUME</button></div>
+<div id="card"><div class="kicker"></div><h2></h2><p></p><div class="extras"></div><div class="credit"></div><a class="watch-link" href="https://youtu.be/wcDTkqe0ASA" target="_blank" rel="noopener">▶ TO ENTER THE WORLD OF SATYA</a><button id="close"><span class="arrow">◀</span>RESUME</button></div>
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001"
@@ -606,6 +639,7 @@ document.getElementById('close').addEventListener('click', () => {
   scenePlayer.stop();
 });
 document.getElementById('scene-vid').addEventListener('ended', () => scenePlayer.stop());
+document.getElementById('lightbox').addEventListener('click', e => e.currentTarget.classList.remove('open'));
 document.querySelector('#card .watch-link').addEventListener('click', () => document.getElementById('scene-vid').pause());
 </script>
 </body>
